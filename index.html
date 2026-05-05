@@ -3,97 +3,119 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Generator Tulisan Tangan V3</title>
+    <title>Generator Tulisan Tangan Ultimate</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&family=Zeyada&family=Reenie+Beanie&family=Just+Another+Hand&family=Gochi+Hand&family=Rock+Salt&family=Homemade+Apple&family=Nothing+You+Could+Do&family=Delicious+Handrawn&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&family=Zeyada&family=Reenie+Beanie&family=Just+Another+Hand&family=Gochi+Hand&family=Rock+Salt&family=Homemade+Apple&family=Nothing+You+Could+Do&family=Delicious+Handrawn&family=Patrick+Hand&family=Nanum+Pen+Script&family=Amatic+SC:wght@700&family=Sacramento&family=Covered+By+Your+Grace&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&family=Zeyada&family=Reenie+Beanie&family=Just+Another+Hand&family=Gochi+Hand&family=Rock+Salt&family=Homemade+Apple&family=Nothing+You+Could+Do&family=Delicious+Handrawn&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&family=Zeyada&family=Reenie+Beanie&family=Just+Another+Hand&family=Gochi+Hand&family=Rock+Salt&family=Homemade+Apple&family=Nothing+You+Could+Do&family=Delicious+Handrawn&family=Patrick+Hand&family=Nanum+Pen+Script&family=Amatic+SC:wght@700&family=Sacramento&family=Covered+By+Your+Grace&display=swap');
         
         .font-preload { visibility: hidden; position: absolute; }
         
-        /* Custom scrollbar for aesthetic */
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: #f1f1f1; }
         ::-webkit-scrollbar-thumb { background: #c7d2fe; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #818cf8; }
+
+        /* Custom Toast Animation */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter { animation: slideUp 0.3s ease-out forwards; }
     </style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans min-h-screen flex flex-col md:flex-row">
 
     <!-- Preload Fonts -->
     <div class="font-preload" style="font-family: 'Kalam';">.</div>
-    <div class="font-preload" style="font-family: 'Caveat';">.</div>
-    <div class="font-preload" style="font-family: 'Indie Flower';">.</div>
-    <div class="font-preload" style="font-family: 'Shadows Into Light';">.</div>
     <div class="font-preload" style="font-family: 'Zeyada';">.</div>
-    <div class="font-preload" style="font-family: 'Reenie Beanie';">.</div>
-    <div class="font-preload" style="font-family: 'Just Another Hand';">.</div>
-    <div class="font-preload" style="font-family: 'Gochi Hand';">.</div>
-    <div class="font-preload" style="font-family: 'Rock Salt';">.</div>
-    <div class="font-preload" style="font-family: 'Homemade Apple';">.</div>
-    <div class="font-preload" style="font-family: 'Nothing You Could Do';">.</div>
-    <div class="font-preload" style="font-family: 'Delicious Handrawn';">.</div>
+    <div class="font-preload" style="font-family: 'Patrick Hand';">.</div>
+    <div class="font-preload" style="font-family: 'Covered By Your Grace';">.</div>
+    <div class="font-preload" style="font-family: 'Nanum Pen Script';">.</div>
+    <div class="font-preload" style="font-family: 'Amatic SC';">.</div>
 
     <!-- Sidebar / Controls -->
-    <aside class="w-full md:w-1/3 lg:w-1/4 bg-white p-6 shadow-lg h-screen overflow-y-auto z-10 flex flex-col">
-        <h1 class="text-2xl font-bold mb-2 text-indigo-600 flex items-center gap-2">
-            ✍️ Auto-Folio Pro
-        </h1>
-        <p class="text-xs text-gray-500 mb-6">Sekarang bisa digeser per baris pake jari/mouse! 🔥</p>
+    <aside class="w-full md:w-1/3 lg:w-1/4 bg-white p-5 shadow-lg h-screen overflow-y-auto z-10 flex flex-col">
+        <div class="flex justify-between items-start mb-2">
+            <h1 class="text-xl font-bold text-indigo-600 flex items-center gap-2">
+                ✍️ Auto-Folio Ultimate
+            </h1>
+        </div>
+        
+        <!-- Cloud Sync Controls -->
+        <div class="bg-indigo-50 border border-indigo-100 rounded-md p-3 mb-4">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-bold text-indigo-800" id="cloudStatus">☁️ Cloud Disconnected</span>
+                <span class="relative flex h-3 w-3" id="cloudIndicator">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button id="saveCloudBtn" disabled class="bg-indigo-500 disabled:bg-gray-400 hover:bg-indigo-600 text-white text-xs py-2 px-2 rounded font-semibold transition-colors flex justify-center items-center gap-1">
+                    ⬆️ Save
+                </button>
+                <button id="loadCloudBtn" disabled class="bg-teal-500 disabled:bg-gray-400 hover:bg-teal-600 text-white text-xs py-2 px-2 rounded font-semibold transition-colors flex justify-center items-center gap-1">
+                    ⬇️ Load
+                </button>
+            </div>
+            <p class="text-[10px] text-gray-500 mt-1 leading-tight">*Save posisi & teks. (Gambar kertas uplaod manual ya kalau pindah HP).</p>
+        </div>
 
-        <div class="space-y-5 flex-1">
+        <div class="space-y-4 flex-1">
             <!-- Teks Input -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Teks Jawaban</label>
-                <textarea id="textInput" rows="6" class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm" placeholder="# JAWABAN UTS ETIKA DAN TEKNOLOGI&#10;Nama: Dandy Dwi Trio Setiawan&#10;&#10;SOAL 1: AI Facial Recognition&#10;a. Konflik Etika: Benturan antara Keamanan Publik (mencegah kejahatan) vs Privasi Individu (hak warga untuk tidak dimata-matai setiap saat).&#10;&#10;b. Tanggung Jawab Insinyur:&#10;Harus netral. Mendesain sistem yang proporsional—data hanya diambil secukupnya..."></textarea>
+                <textarea id="textInput" rows="5" class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm" placeholder="# JAWABAN UTS..."></textarea>
             </div>
 
             <!-- Upload Background -->
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Scan Kertas Folio (Background)</label>
-                <input type="file" id="bgInput" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Scan Kertas (Background)</label>
+                <input type="file" id="bgInput" accept="image/*" class="w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
             </div>
 
             <!-- Font Settings -->
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-2 gap-3">
                 <div class="col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Gaya Tulisan</label>
                     <select id="fontSelect" class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm">
                         <optgroup label="Lumayan Rapi">
                             <option value="'Kalam', cursive">Kalam (Agak Tegak)</option>
-                            <option value="'Caveat', cursive">Caveat (Nyambung Miring)</option>
+                            <option value="'Patrick Hand', cursive">Patrick Hand (Kaya Anak SMA)</option>
                             <option value="'Indie Flower', cursive">Indie Flower (Santai)</option>
                             <option value="'Gochi Hand', cursive">Gochi Hand (Tebel Rapi)</option>
                         </optgroup>
                         <optgroup label="Ceker Ayam / Tulisan Dokter">
                             <option value="'Zeyada', cursive" selected>Zeyada (Super Berantakan)</option>
-                            <option value="'Reenie Beanie', cursive">Reenie Beanie (Coret-coretan)</option>
-                            <option value="'Just Another Hand', cursive">Just Another Hand (Kecil Mepet)</option>
+                            <option value="'Covered By Your Grace', cursive">Covered By Grace (Coretan Cepet)</option>
+                            <option value="'Reenie Beanie', cursive">Reenie Beanie (Mepet-mepet)</option>
+                            <option value="'Just Another Hand', cursive">Just Another Hand (Kecil)</option>
                             <option value="'Shadows Into Light', cursive">Shadows Into Light (Tipis Kurus)</option>
                         </optgroup>
                         <optgroup label="Kasta Paling Amburadul 💀">
-                            <option value="'Delicious Handrawn', cursive">Delicious Handrawn (Gemetar Parah)</option>
+                            <option value="'Nanum Pen Script', cursive">Nanum Pen (Tinta Mau Habis)</option>
+                            <option value="'Amatic SC', cursive">Amatic SC (Kaya Cacing)</option>
                             <option value="'Nothing You Could Do', cursive">Nothing You Could Do (Miring Kiri Kanan)</option>
-                            <option value="'Homemade Apple', cursive">Homemade Apple (Diseret-seret)</option>
-                            <option value="'Rock Salt', cursive">Rock Salt (Spidol Diteken)</option>
+                            <option value="'Delicious Handrawn', cursive">Delicious Handrawn (Gemetar Parah)</option>
                         </optgroup>
                     </select>
                 </div>
                 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Warna Tinta</label>
-                    <input type="color" id="colorInput" value="#1a237e" class="w-full h-10 p-1 border border-gray-300 rounded-md cursor-pointer">
+                    <input type="color" id="colorInput" value="#1a237e" class="w-full h-8 p-0 border border-gray-300 rounded-md cursor-pointer">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Ukuran Font</label>
-                    <input type="number" id="fontSize" value="46" class="w-full p-2 border border-gray-300 rounded-md">
+                    <input type="number" id="fontSize" value="46" class="w-full p-1.5 border border-gray-300 rounded-md text-sm">
                 </div>
             </div>
 
             <!-- Scanner Effect -->
-            <div class="bg-indigo-50 p-4 rounded-md border border-indigo-100">
-                <label class="block text-sm font-bold text-indigo-800 mb-2">📸 Efek Scan Dokumen</label>
+            <div class="bg-indigo-50 p-3 rounded-md border border-indigo-100">
+                <label class="block text-sm font-bold text-indigo-800 mb-1">📸 Efek Scan (Kena ke Tinta)</label>
                 <select id="scanEffect" class="w-full p-2 border border-indigo-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm bg-white">
                     <option value="none">Normal (Tanpa Efek)</option>
                     <option value="camscanner">CamScanner (Kontras Tinggi)</option>
@@ -102,40 +124,36 @@
                 </select>
             </div>
 
-            <!-- Alignment Settings (Global) -->
-            <div class="space-y-3 bg-gray-50 p-4 rounded-md border border-gray-200">
-                <div class="flex justify-between items-center mb-2">
-                    <h3 class="text-sm font-semibold text-gray-700">Posisi Global (Geser Semua):</h3>
-                    <button id="resetOffsetsBtn" class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded hover:bg-red-200">Reset Editan</button>
+            <!-- Alignment Settings -->
+            <div class="space-y-2 bg-gray-50 p-3 rounded-md border border-gray-200">
+                <div class="flex justify-between items-center mb-1">
+                    <h3 class="text-xs font-semibold text-gray-700">Posisi Global (Geser Semua):</h3>
+                    <button id="resetOffsetsBtn" class="text-[10px] bg-red-100 text-red-600 px-2 py-1 rounded hover:bg-red-200">Reset Drag</button>
                 </div>
                 
                 <div>
-                    <label class="flex justify-between text-xs text-gray-600 mb-1">
-                        <span>Spasi Antar Baris (Line Height)</span>
-                        <span id="lhVal">48</span>
+                    <label class="flex justify-between text-[10px] text-gray-600 mb-1">
+                        <span>Spasi Baris</span><span id="lhVal">48</span>
                     </label>
                     <input type="range" id="lineHeight" min="20" max="100" value="48" class="w-full cursor-pointer accent-indigo-600">
                 </div>
 
                 <div>
-                    <label class="flex justify-between text-xs text-gray-600 mb-1">
-                        <span>Posisi Atas (Start Y)</span>
-                        <span id="syVal">150</span>
+                    <label class="flex justify-between text-[10px] text-gray-600 mb-1">
+                        <span>Posisi Y (Atas Bawah)</span><span id="syVal">150</span>
                     </label>
                     <input type="range" id="startY" min="0" max="500" value="150" class="w-full cursor-pointer accent-indigo-600">
                 </div>
 
                 <div>
-                    <label class="flex justify-between text-xs text-gray-600 mb-1">
-                        <span>Geser Kiri/Kanan (Start X)</span>
-                        <span id="sxVal">100</span>
+                    <label class="flex justify-between text-[10px] text-gray-600 mb-1">
+                        <span>Posisi X (Kiri Kanan)</span><span id="sxVal">100</span>
                     </label>
                     <input type="range" id="startX" min="10" max="300" value="100" class="w-full cursor-pointer accent-indigo-600">
                 </div>
             </div>
         </div>
 
-        <!-- Download Button -->
         <button id="downloadBtn" class="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-md transition-colors flex items-center justify-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             Download Hasil
@@ -146,19 +164,96 @@
     <main class="flex-1 bg-gray-300 p-4 flex justify-center items-start overflow-auto min-h-screen cursor-move" id="mainContainer">
         <div class="bg-white shadow-2xl relative" style="width: 800px; min-height: 1000px;" id="canvasWrapper">
             <canvas id="mainCanvas" class="max-w-full h-auto cursor-crosshair touch-none"></canvas>
-            <!-- Instruction Toast -->
-            <div class="absolute top-4 right-4 bg-gray-800 bg-opacity-75 text-white text-xs px-3 py-2 rounded-md pointer-events-none">
-                💡 Sentuh/klik dan tahan pada teks untuk menggeser baris
+            <div class="absolute top-4 right-4 bg-gray-800 bg-opacity-75 text-white text-xs px-3 py-2 rounded-md pointer-events-none shadow-lg">
+                💡 Sentuh/klik tahan teks untuk geser baris
             </div>
         </div>
     </main>
 
-    <script>
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <script type="module">
+        // === FIREBASE SETUP ===
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Handle safe parsing for Canvas preview environment
+        let firebaseConfig = {};
+        try {
+            firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        } catch(e) { console.warn("Firebase config not found."); }
+        
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'auto-folio-dandy';
+        
+        let app, auth, db, currentUser = null;
+        
+        // Initialize Firebase safely
+        if(Object.keys(firebaseConfig).length > 0) {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            
+            const initAuth = async () => {
+                try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (error) {
+                    console.error("Auth Error:", error);
+                    showToast("Gagal connect ke Cloud Server", "error");
+                }
+            };
+            initAuth();
+
+            onAuthStateChanged(auth, (user) => {
+                currentUser = user;
+                const cloudStatus = document.getElementById('cloudStatus');
+                const indicator = document.getElementById('cloudIndicator');
+                const saveBtn = document.getElementById('saveCloudBtn');
+                const loadBtn = document.getElementById('loadCloudBtn');
+
+                if(user) {
+                    cloudStatus.innerText = `☁️ Cloud Ready (${user.uid.slice(0,4)})`;
+                    indicator.innerHTML = '<span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>';
+                    saveBtn.disabled = false;
+                    loadBtn.disabled = false;
+                } else {
+                    cloudStatus.innerText = `☁️ Cloud Offline`;
+                    indicator.innerHTML = '<span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>';
+                    saveBtn.disabled = true;
+                    loadBtn.disabled = true;
+                }
+            });
+        }
+
+        // Custom Toast Function (Replacing alert)
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-green-600' : (type === 'error' ? 'bg-red-600' : 'bg-indigo-600');
+            toast.className = `${bgColor} text-white px-4 py-3 rounded shadow-lg text-sm font-semibold flex items-center gap-2 toast-enter`;
+            
+            const icon = type === 'success' ? '✅' : (type === 'error' ? '❌' : 'ℹ️');
+            toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // === APP LOGIC ===
         const canvas = document.getElementById('mainCanvas');
         const ctx = canvas.getContext('2d');
         const canvasWrapper = document.getElementById('canvasWrapper');
         
-        // DOM Elements
         const textInput = document.getElementById('textInput');
         const bgInput = document.getElementById('bgInput');
         const fontSelect = document.getElementById('fontSelect');
@@ -168,54 +263,39 @@
         const startYInput = document.getElementById('startY');
         const startXInput = document.getElementById('startX');
         const scanEffectInput = document.getElementById('scanEffect');
-        const downloadBtn = document.getElementById('downloadBtn');
-        const resetOffsetsBtn = document.getElementById('resetOffsetsBtn');
-
-        // Text Data States
-        let linesData = []; // Array of calculated line objects
-        let customOffsets = {}; // Store custom x,y shifts for each line index { index: {x, y} }
+        
+        let linesData = []; 
+        let customOffsets = {}; 
         let draggingLineIndex = -1;
         let startMousePos = { x: 0, y: 0 };
-
         let customBg = null;
         let isImageLoaded = false;
 
         const DEFAULT_WIDTH = 1240;
         const DEFAULT_HEIGHT = 1754;
 
-        // Force empty text on load (placeholder will show)
-        textInput.value = "";
+        document.fonts.ready.then(() => { handleLayoutChange(); });
 
-        // Wait for fonts to load
-        document.fonts.ready.then(() => {
-            handleLayoutChange();
-        });
-
-        // Event Listeners for Layout Changes (Requires recalculating word wrap)
-        const layoutInputs = [textInput, fontSelect, fontSizeInput, lineHeightInput, startYInput, startXInput];
-        layoutInputs.forEach(input => {
+        // Event Listeners for UI
+        [textInput, fontSelect, fontSizeInput, lineHeightInput, startYInput, startXInput].forEach(input => {
             input.addEventListener('input', () => {
-                // Update labels
                 if(input === lineHeightInput) document.getElementById('lhVal').textContent = input.value;
                 if(input === startYInput) document.getElementById('syVal').textContent = input.value;
                 if(input === startXInput) document.getElementById('sxVal').textContent = input.value;
-                
                 handleLayoutChange();
             });
         });
 
-        // Event Listeners for Visual Changes (Just redraw)
-        const visualInputs = [scanEffectInput, colorInput];
-        visualInputs.forEach(input => {
+        [scanEffectInput, colorInput].forEach(input => {
             input.addEventListener('input', drawCanvas);
         });
 
-        resetOffsetsBtn.addEventListener('click', () => {
+        document.getElementById('resetOffsetsBtn').addEventListener('click', () => {
             customOffsets = {};
             drawCanvas();
+            showToast("Posisi baris di-reset!");
         });
 
-        // Background Image Handler
         bgInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
@@ -238,9 +318,7 @@
             }
         });
 
-        // --- CORE LOGIC: CALCULATION ---
         function handleLayoutChange() {
-            // Adjust canvas size
             if (isImageLoaded && customBg) {
                 canvas.width = customBg.width;
                 canvas.height = customBg.height;
@@ -252,7 +330,6 @@
                 canvasWrapper.style.width = '100%';
                 canvasWrapper.style.maxWidth = DEFAULT_WIDTH + 'px';
             }
-
             calculateWordWrap();
             drawCanvas();
         }
@@ -261,7 +338,7 @@
             linesData = [];
             const fontSize = parseInt(fontSizeInput.value);
             const fontFamily = fontSelect.value;
-            ctx.font = `${fontSize}px ${fontFamily}`; // Set font before measuring
+            ctx.font = `${fontSize}px ${fontFamily}`; 
 
             const startX = parseInt(startXInput.value);
             const startY = parseInt(startYInput.value);
@@ -269,7 +346,7 @@
             const maxTextWidth = canvas.width - startX - 50; 
 
             const text = textInput.value;
-            if(!text) return; // Don't calculate if empty
+            if(!text) return; 
 
             const paragraphs = text.split('\n');
             let currentY = startY;
@@ -289,33 +366,20 @@
                     let metrics = ctx.measureText(testLine);
 
                     if (metrics.width > maxTextWidth && i > 0) {
-                        linesData.push({ 
-                            text: line.trimEnd(), 
-                            x: startX, 
-                            y: currentY, 
-                            w: ctx.measureText(line.trimEnd()).width, 
-                            h: fontSize 
-                        });
+                        linesData.push({ text: line.trimEnd(), x: startX, y: currentY, w: ctx.measureText(line.trimEnd()).width, h: fontSize });
                         line = words[i] + ' ';
                         currentY += lineHeight;
                     } else {
                         line = testLine;
                     }
                 }
-                linesData.push({ 
-                    text: line.trimEnd(), 
-                    x: startX, 
-                    y: currentY, 
-                    w: ctx.measureText(line.trimEnd()).width, 
-                    h: fontSize 
-                });
+                linesData.push({ text: line.trimEnd(), x: startX, y: currentY, w: ctx.measureText(line.trimEnd()).width, h: fontSize });
                 currentY += lineHeight;
             });
         }
 
-        // --- CORE LOGIC: DRAWING ---
         function drawCanvas() {
-            // 1. Apply Scan Effects to Background Only
+            // APPLY FILTER KE SEMUANYA (BACKGROUND & TEXT)
             const effect = scanEffectInput.value;
             if (effect === 'camscanner') ctx.filter = 'contrast(140%) brightness(105%) saturate(120%)';
             else if (effect === 'gdrive') ctx.filter = 'grayscale(100%) contrast(160%) brightness(110%)';
@@ -323,16 +387,10 @@
             else ctx.filter = 'none';
 
             // Draw Background
-            if (isImageLoaded && customBg) {
-                ctx.drawImage(customBg, 0, 0);
-            } else {
-                drawDefaultFolio();
-            }
+            if (isImageLoaded && customBg) ctx.drawImage(customBg, 0, 0);
+            else drawDefaultFolio();
 
-            // 2. RESET FILTER (Keep ink color pure)
-            ctx.filter = 'none';
-
-            // 3. Draw Text
+            // Draw Text (MASIH KENA EFEK SCAN)
             const fontSize = parseInt(fontSizeInput.value);
             const fontFamily = fontSelect.value;
             ctx.font = `${fontSize}px ${fontFamily}`;
@@ -342,54 +400,32 @@
             linesData.forEach((line, i) => {
                 let offset = customOffsets[i] || { x: 0, y: 0 };
                 ctx.fillText(line.text, line.x + offset.x, line.y + offset.y);
-                
-                // Optional: Draw debug bounding box for dragging
-                // ctx.strokeStyle = "rgba(255,0,0,0.2)";
-                // ctx.strokeRect(line.x + offset.x, line.y + offset.y - line.h, line.w, line.h * 1.2);
             });
 
-            // 4. Draw Vignette (Dark borders)
-            if (effect !== 'none') {
-                drawVignette();
-            }
+            // Draw Vignette
+            if (effect !== 'none') drawVignette();
         }
 
-        // --- DRAG & DROP LOGIC ---
+        // --- Drag & Drop ---
         function getCanvasCoordinates(e) {
             const rect = canvas.getBoundingClientRect();
             const scaleX = canvas.width / rect.width;
             const scaleY = canvas.height / rect.height;
-            
-            let clientX, clientY;
-            if(e.touches && e.touches.length > 0) {
-                clientX = e.touches[0].clientX;
-                clientY = e.touches[0].clientY;
-            } else {
-                clientX = e.clientX;
-                clientY = e.clientY;
-            }
-
-            return {
-                x: (clientX - rect.left) * scaleX,
-                y: (clientY - rect.top) * scaleY
-            };
+            let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            let clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
         }
 
         function handleDragStart(e) {
             const pos = getCanvasCoordinates(e);
-            
-            // Iterate backwards to select the topmost line if they overlap
             for (let i = linesData.length - 1; i >= 0; i--) {
                 let line = linesData[i];
                 let offset = customOffsets[i] || { x: 0, y: 0 };
                 let lx = line.x + offset.x;
                 let ly = line.y + offset.y;
-                
-                // Bounding box logic (ly is baseline bottom, so top is ly - line.h)
-                // Added padding for easier clicking on mobile
-                const padding = 20; 
-                if (pos.x >= lx - padding && pos.x <= lx + line.w + padding && 
-                    pos.y >= ly - line.h - padding && pos.y <= ly + (line.h * 0.3) + padding) {
+                const pad = 20; 
+                if (pos.x >= lx - pad && pos.x <= lx + line.w + pad && 
+                    pos.y >= ly - line.h - pad && pos.y <= ly + (line.h * 0.3) + pad) {
                     draggingLineIndex = i;
                     startMousePos = pos;
                     canvas.style.cursor = 'grabbing';
@@ -400,8 +436,6 @@
 
         function handleDragMove(e) {
             const pos = getCanvasCoordinates(e);
-
-            // Update cursor on hover even if not dragging
             if (draggingLineIndex === -1 && e.type === 'mousemove') {
                 let isHovering = false;
                 for (let i = 0; i < linesData.length; i++) {
@@ -417,52 +451,37 @@
                 return;
             }
 
-            // Perform Dragging
             if (draggingLineIndex > -1) {
-                if (e.cancelable) e.preventDefault(); // Stop scrolling on mobile while dragging text
-                
+                if (e.cancelable) e.preventDefault(); 
                 const dx = pos.x - startMousePos.x;
                 const dy = pos.y - startMousePos.y;
-
-                if (!customOffsets[draggingLineIndex]) {
-                    customOffsets[draggingLineIndex] = { x: 0, y: 0 };
-                }
-
+                if (!customOffsets[draggingLineIndex]) customOffsets[draggingLineIndex] = { x: 0, y: 0 };
                 customOffsets[draggingLineIndex].x += dx;
                 customOffsets[draggingLineIndex].y += dy;
-                
                 startMousePos = pos;
-                drawCanvas(); // Fast redraw
+                drawCanvas(); 
             }
         }
 
-        function handleDragEnd() {
-            draggingLineIndex = -1;
-            canvas.style.cursor = 'crosshair';
-        }
+        function handleDragEnd() { draggingLineIndex = -1; canvas.style.cursor = 'crosshair'; }
 
-        // Mouse Events
         canvas.addEventListener('mousedown', handleDragStart);
         canvas.addEventListener('mousemove', handleDragMove);
         window.addEventListener('mouseup', handleDragEnd);
-
-        // Touch Events
         canvas.addEventListener('touchstart', handleDragStart, { passive: false });
         canvas.addEventListener('touchmove', handleDragMove, { passive: false });
         window.addEventListener('touchend', handleDragEnd);
         window.addEventListener('touchcancel', handleDragEnd);
 
-        // --- HELPERS ---
+        // --- Canvas Drawing Helpers ---
         function drawVignette() {
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
-            const radius = Math.max(canvas.width, canvas.height) / 1.2;
-            
-            const gradient = ctx.createRadialGradient(centerX, centerY, radius * 0.4, centerX, centerY, radius);
-            gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
-            gradient.addColorStop(1, 'rgba(0, 0, 0, 0.4)');
-
-            ctx.fillStyle = gradient;
+            const cX = canvas.width / 2;
+            const cY = canvas.height / 2;
+            const r = Math.max(canvas.width, canvas.height) / 1.2;
+            const grad = ctx.createRadialGradient(cX, cY, r * 0.4, cX, cY, r);
+            grad.addColorStop(0, 'rgba(0,0,0,0)');
+            grad.addColorStop(1, 'rgba(0,0,0,0.5)');
+            ctx.fillStyle = grad;
             ctx.globalCompositeOperation = 'multiply';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.globalCompositeOperation = 'source-over';
@@ -471,29 +490,98 @@
         function drawDefaultFolio() {
             ctx.fillStyle = '#fdfdfd';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.beginPath();
-            ctx.moveTo(100, 0);
-            ctx.lineTo(100, canvas.height);
-            ctx.strokeStyle = '#ffb3b3';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-
-            ctx.strokeStyle = '#b3d9ff';
-            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(100, 0); ctx.lineTo(100, canvas.height);
+            ctx.strokeStyle = '#ffb3b3'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.strokeStyle = '#b3d9ff'; ctx.lineWidth = 1.5;
             for (let y = 150; y < canvas.height - 50; y += parseInt(lineHeightInput.value)) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(canvas.width, y);
-                ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
         }
 
-        downloadBtn.addEventListener('click', () => {
+        // --- CLOUD SYNC LOGIC ---
+        document.getElementById('saveCloudBtn').addEventListener('click', async () => {
+            if(!currentUser) return showToast("Gagal. Cloud belum connect!", "error");
+            
+            const btn = document.getElementById('saveCloudBtn');
+            btn.innerHTML = '⏳ Saving...';
+            btn.disabled = true;
+
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'latest');
+                await setDoc(docRef, {
+                    text: textInput.value,
+                    fontFamily: fontSelect.value,
+                    fontSize: fontSizeInput.value,
+                    color: colorInput.value,
+                    lineHeight: lineHeightInput.value,
+                    startX: startXInput.value,
+                    startY: startYInput.value,
+                    scanEffect: scanEffectInput.value,
+                    customOffsetsStr: JSON.stringify(customOffsets),
+                    timestamp: Date.now()
+                });
+                showToast("Progres berhasil di-save ke Cloud! ☁️", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal save ke cloud :(", "error");
+            } finally {
+                btn.innerHTML = '⬆️ Save';
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('loadCloudBtn').addEventListener('click', async () => {
+            if(!currentUser) return showToast("Gagal. Cloud belum connect!", "error");
+            
+            const btn = document.getElementById('loadCloudBtn');
+            btn.innerHTML = '⏳ Loading...';
+            btn.disabled = true;
+
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'latest');
+                const docSnap = await getDoc(docRef);
+                
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    
+                    textInput.value = data.text || '';
+                    fontSelect.value = data.fontFamily || "'Zeyada', cursive";
+                    fontSizeInput.value = data.fontSize || 46;
+                    colorInput.value = data.color || "#1a237e";
+                    lineHeightInput.value = data.lineHeight || 48;
+                    startXInput.value = data.startX || 100;
+                    startYInput.value = data.startY || 150;
+                    scanEffectInput.value = data.scanEffect || "none";
+                    
+                    try {
+                        customOffsets = JSON.parse(data.customOffsetsStr || "{}");
+                    } catch(e) { customOffsets = {}; }
+
+                    // Update UI Labels
+                    document.getElementById('lhVal').textContent = lineHeightInput.value;
+                    document.getElementById('syVal').textContent = startYInput.value;
+                    document.getElementById('sxVal').textContent = startXInput.value;
+
+                    handleLayoutChange();
+                    showToast("Progres berhasil diload! 🎉", "success");
+                } else {
+                    showToast("Belum ada data save di Cloud", "info");
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal load dari cloud :(", "error");
+            } finally {
+                btn.innerHTML = '⬇️ Load';
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', () => {
             const link = document.createElement('a');
-            link.download = 'Jawaban_UTS_Folio_Scanned.png';
+            link.download = 'Jawaban_UTS_Folio_Dandy.png';
             link.href = canvas.toDataURL('image/png');
             link.click();
+            showToast("Berhasil di-download! Gas kumpulin 🔥", "success");
         });
 
     </script>
