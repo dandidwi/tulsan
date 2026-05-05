@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Tulisan Tangan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&display=swap');
+        
+        /* Ensure fonts are loaded before drawing to canvas */
+        .font-preload { visibility: hidden; position: absolute; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans min-h-screen flex flex-col md:flex-row">
+
+    <!-- Preload fonts to avoid canvas glitch on first render -->
+    <div class="font-preload" style="font-family: 'Kalam';">.</div>
+    <div class="font-preload" style="font-family: 'Caveat';">.</div>
+    <div class="font-preload" style="font-family: 'Indie Flower';">.</div>
+    <div class="font-preload" style="font-family: 'Shadows Into Light';">.</div>
+
+    <!-- Sidebar / Controls -->
+    <aside class="w-full md:w-1/3 lg:w-1/4 bg-white p-6 shadow-lg h-screen overflow-y-auto">
+        <h1 class="text-2xl font-bold mb-6 text-indigo-600 flex items-center gap-2">
+            ✍️ Auto-Folio
+        </h1>
+
+        <div class="space-y-5">
+            <!-- Teks Input -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Teks Jawaban</label>
+                <textarea id="textInput" rows="8" class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm" placeholder="Copas teks di sini..."></textarea>
+            </div>
+
+            <!-- Upload Background -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Scan Kertas Folio (Background)</label>
+                <input type="file" id="bgInput" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                <p class="text-xs text-gray-400 mt-1">*Jika kosong, otomatis pakai background folio default.</p>
+            </div>
+
+            <!-- Font Settings -->
+            <div class="grid grid-cols-2 gap-4">
+                <div class="col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Gaya Tulisan</label>
+                    <select id="fontSelect" class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="'Kalam', cursive">Kalam (Rapi, Agak Tegak)</option>
+                        <option value="'Caveat', cursive">Caveat (Nyambung, Miring)</option>
+                        <option value="'Indie Flower', cursive">Indie Flower (Santai, Renggang)</option>
+                        <option value="'Shadows Into Light', cursive">Shadows Into Light (Tipis, Artistik)</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Warna Tinta</label>
+                    <input type="color" id="colorInput" value="#1a237e" class="w-full h-10 p-1 border border-gray-300 rounded-md cursor-pointer">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Ukuran Font</label>
+                    <input type="number" id="fontSize" value="32" class="w-full p-2 border border-gray-300 rounded-md">
+                </div>
+            </div>
+
+            <!-- Alignment Settings -->
+            <div class="space-y-3 bg-gray-50 p-4 rounded-md border border-gray-200">
+                <h3 class="text-sm font-semibold text-gray-700">Pas-in ke Garis:</h3>
+                
+                <div>
+                    <label class="flex justify-between text-xs text-gray-600 mb-1">
+                        <span>Spasi Antar Baris (Line Height)</span>
+                        <span id="lhVal">48</span>
+                    </label>
+                    <input type="range" id="lineHeight" min="20" max="100" value="48" class="w-full cursor-pointer accent-indigo-600">
+                </div>
+
+                <div>
+                    <label class="flex justify-between text-xs text-gray-600 mb-1">
+                        <span>Posisi Atas (Start Y)</span>
+                        <span id="syVal">150</span>
+                    </label>
+                    <input type="range" id="startY" min="0" max="500" value="150" class="w-full cursor-pointer accent-indigo-600">
+                </div>
+
+                <div>
+                    <label class="flex justify-between text-xs text-gray-600 mb-1">
+                        <span>Geser Kiri/Kanan (Start X)</span>
+                        <span id="sxVal">100</span>
+                    </label>
+                    <input type="range" id="startX" min="10" max="300" value="100" class="w-full cursor-pointer accent-indigo-600">
+                </div>
+            </div>
+
+            <!-- Download Button -->
+            <button id="downloadBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-md transition-colors flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Download Hasil
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Canvas Area -->
+    <main class="flex-1 bg-gray-200 p-6 flex justify-center items-start overflow-y-auto min-h-screen">
+        <div class="bg-white shadow-2xl relative max-w-full overflow-hidden" style="width: 800px; min-height: 1000px;">
+            <canvas id="mainCanvas" class="max-w-full h-auto cursor-crosshair"></canvas>
+        </div>
+    </main>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // DOM Elements
+        const textInput = document.getElementById('textInput');
+        const bgInput = document.getElementById('bgInput');
+        const fontSelect = document.getElementById('fontSelect');
+        const colorInput = document.getElementById('colorInput');
+        const fontSizeInput = document.getElementById('fontSize');
+        const lineHeightInput = document.getElementById('lineHeight');
+        const startYInput = document.getElementById('startY');
+        const startXInput = document.getElementById('startX');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        // Label values display
+        const lhVal = document.getElementById('lhVal');
+        const syVal = document.getElementById('syVal');
+        const sxVal = document.getElementById('sxVal');
+
+        let customBg = null;
+        let isImageLoaded = false;
+
+        // Default A4 paper size at decent resolution (approx 150dpi)
+        const DEFAULT_WIDTH = 1240;
+        const DEFAULT_HEIGHT = 1754;
+
+        // Pre-fill some default text
+        textInput.value = `# JAWABAN UTS ETIKA DAN TEKNOLOGI\nNama: Dandy Dwi Trio Setiawan\n\nSOAL 1: AI Facial Recognition\nKonflik Etika: Benturan antara Keamanan Publik (mencegah kejahatan) vs Privasi Individu.`;
+
+        // Load fonts completely before initial render
+        document.fonts.ready.then(() => {
+            renderCanvas();
+        });
+
+        // Event Listeners for Real-time update
+        const inputs = [textInput, fontSelect, colorInput, fontSizeInput, lineHeightInput, startYInput, startXInput];
+        inputs.forEach(input => {
+            input.addEventListener('input', () => {
+                // Update labels for sliders
+                if(input === lineHeightInput) lhVal.textContent = input.value;
+                if(input === startYInput) syVal.textContent = input.value;
+                if(input === startXInput) sxVal.textContent = input.value;
+                renderCanvas();
+            });
+        });
+
+        // Background Image Uploader
+        bgInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    customBg = new Image();
+                    customBg.onload = function() {
+                        isImageLoaded = true;
+                        // Adjust sliders max values based on image size to prevent out of bounds
+                        startYInput.max = customBg.height;
+                        startXInput.max = customBg.width / 2;
+                        renderCanvas();
+                    }
+                    customBg.src = event.target.result;
+                }
+                reader.readAsDataURL(file);
+            } else {
+                customBg = null;
+                isImageLoaded = false;
+                renderCanvas();
+            }
+        });
+
+        // Drawing Logic
+        function renderCanvas() {
+            // Set canvas dimensions
+            if (isImageLoaded && customBg) {
+                canvas.width = customBg.width;
+                canvas.height = customBg.height;
+            } else {
+                canvas.width = DEFAULT_WIDTH;
+                canvas.height = DEFAULT_HEIGHT;
+            }
+
+            // 1. Draw Background
+            if (isImageLoaded && customBg) {
+                ctx.drawImage(customBg, 0, 0);
+            } else {
+                drawDefaultFolio();
+            }
+
+            // 2. Setup Text Styles
+            const fontSize = parseInt(fontSizeInput.value);
+            const fontFamily = fontSelect.value;
+            ctx.font = `${fontSize}px ${fontFamily}`;
+            ctx.fillStyle = colorInput.value;
+            ctx.textBaseline = 'bottom';
+
+            // 3. Get Positions
+            const startX = parseInt(startXInput.value);
+            const startY = parseInt(startYInput.value);
+            const lineHeight = parseInt(lineHeightInput.value);
+            
+            // Allow 50px right margin
+            const maxTextWidth = canvas.width - startX - 50; 
+            
+            // 4. Draw Text with Word Wrap
+            const text = textInput.value;
+            const paragraphs = text.split('\n');
+            let currentY = startY;
+
+            paragraphs.forEach(paragraph => {
+                if (paragraph.trim() === '') {
+                    currentY += lineHeight; // Empty line
+                    return;
+                }
+
+                // Super simple markdown bold removal for realism
+                let cleanText = paragraph.replace(/\*\*/g, '').replace(/\#/g, '');
+
+                let words = cleanText.split(' ');
+                let line = '';
+
+                for (let i = 0; i < words.length; i++) {
+                    let testLine = line + words[i] + ' ';
+                    let metrics = ctx.measureText(testLine);
+                    let testWidth = metrics.width;
+
+                    if (testWidth > maxTextWidth && i > 0) {
+                        ctx.fillText(line, startX, currentY);
+                        line = words[i] + ' ';
+                        currentY += lineHeight;
+                    } else {
+                        line = testLine;
+                    }
+                }
+                // Draw the last line of the paragraph
+                ctx.fillText(line, startX, currentY);
+                currentY += lineHeight;
+            });
+        }
+
+        function drawDefaultFolio() {
+            // Draw white paper
+            ctx.fillStyle = '#fdfdfd';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw red left margin
+            ctx.beginPath();
+            ctx.moveTo(100, 0);
+            ctx.lineTo(100, canvas.height);
+            ctx.strokeStyle = '#ffb3b3';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Draw blue horizontal lines
+            ctx.strokeStyle = '#b3d9ff';
+            ctx.lineWidth = 1.5;
+            for (let y = 150; y < canvas.height - 50; y += parseInt(lineHeightInput.value)) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+
+        // Download feature
+        downloadBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'Jawaban_UTS_Folio.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+
+    </script>
+</body>
+</html>
