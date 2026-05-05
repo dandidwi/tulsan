@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generator Tulisan Tangan</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&family=Zeyada&family=Reenie+Beanie&family=Just+Another+Hand&family=Gochi+Hand&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&family=Zeyada&family=Reenie+Beanie&family=Just+Another+Hand&family=Gochi+Hand&display=swap');
         
         /* Ensure fonts are loaded before drawing to canvas */
         .font-preload { visibility: hidden; position: absolute; }
@@ -20,25 +20,29 @@
     <div class="font-preload" style="font-family: 'Caveat';">.</div>
     <div class="font-preload" style="font-family: 'Indie Flower';">.</div>
     <div class="font-preload" style="font-family: 'Shadows Into Light';">.</div>
+    <div class="font-preload" style="font-family: 'Zeyada';">.</div>
+    <div class="font-preload" style="font-family: 'Reenie Beanie';">.</div>
+    <div class="font-preload" style="font-family: 'Just Another Hand';">.</div>
+    <div class="font-preload" style="font-family: 'Gochi Hand';">.</div>
 
     <!-- Sidebar / Controls -->
     <aside class="w-full md:w-1/3 lg:w-1/4 bg-white p-6 shadow-lg h-screen overflow-y-auto">
         <h1 class="text-2xl font-bold mb-6 text-indigo-600 flex items-center gap-2">
-            ✍️ Auto-Folio
+            ✍️ Auto-Folio (Projek Gabut)
         </h1>
 
         <div class="space-y-5">
             <!-- Teks Input -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Teks Jawaban</label>
-                <textarea id="textInput" rows="8" class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm" placeholder="Copas teks di sini..."></textarea>
+                <textarea id="textInput" rows="6" class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm" placeholder="Copas teks di sini..."></textarea>
             </div>
 
             <!-- Upload Background -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Scan Kertas Folio (Background)</label>
                 <input type="file" id="bgInput" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
-                <p class="text-xs text-gray-400 mt-1">*Jika kosong, otomatis pakai background folio default.</p>
+                <p class="text-xs text-gray-400 mt-1">*Biar asli, upload scan-an kertas folio kosong lu.</p>
             </div>
 
             <!-- Font Settings -->
@@ -46,10 +50,18 @@
                 <div class="col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Gaya Tulisan</label>
                     <select id="fontSelect" class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500">
-                        <option value="'Kalam', cursive">Kalam (Rapi, Agak Tegak)</option>
-                        <option value="'Caveat', cursive">Caveat (Nyambung, Miring)</option>
-                        <option value="'Indie Flower', cursive">Indie Flower (Santai, Renggang)</option>
-                        <option value="'Shadows Into Light', cursive">Shadows Into Light (Tipis, Artistik)</option>
+                        <optgroup label="Lumayan Rapi">
+                            <option value="'Kalam', cursive">Kalam (Agak Tegak)</option>
+                            <option value="'Caveat', cursive">Caveat (Nyambung Miring)</option>
+                            <option value="'Indie Flower', cursive">Indie Flower (Santai)</option>
+                            <option value="'Gochi Hand', cursive">Gochi Hand (Tebel Rapi)</option>
+                        </optgroup>
+                        <optgroup label="Ceker Ayam / Tulisan Dokter (Baru🔥)">
+                            <option value="'Zeyada', cursive" selected>Zeyada (Super Berantakan)</option>
+                            <option value="'Reenie Beanie', cursive">Reenie Beanie (Coret-coretan)</option>
+                            <option value="'Just Another Hand', cursive">Just Another Hand (Kecil Mepet)</option>
+                            <option value="'Shadows Into Light', cursive">Shadows Into Light (Tipis Kurus)</option>
+                        </optgroup>
                     </select>
                 </div>
                 
@@ -60,8 +72,19 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Ukuran Font</label>
-                    <input type="number" id="fontSize" value="32" class="w-full p-2 border border-gray-300 rounded-md">
+                    <input type="number" id="fontSize" value="46" class="w-full p-2 border border-gray-300 rounded-md">
                 </div>
+            </div>
+
+            <!-- Scanner Effect -->
+            <div class="bg-indigo-50 p-4 rounded-md border border-indigo-100">
+                <label class="block text-sm font-bold text-indigo-800 mb-2">📸 Efek Scan Dokumen</label>
+                <select id="scanEffect" class="w-full p-2 border border-indigo-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm bg-white">
+                    <option value="none">Normal (Tanpa Efek)</option>
+                    <option value="camscanner">CamScanner (Kontras Tinggi)</option>
+                    <option value="gdrive">Scan GDrive (Hitam Putih Tajam)</option>
+                    <option value="vintage">Kertas Buluk (Sepia / Low Light)</option>
+                </select>
             </div>
 
             <!-- Alignment Settings -->
@@ -121,6 +144,7 @@
         const lineHeightInput = document.getElementById('lineHeight');
         const startYInput = document.getElementById('startY');
         const startXInput = document.getElementById('startX');
+        const scanEffectInput = document.getElementById('scanEffect');
         const downloadBtn = document.getElementById('downloadBtn');
 
         // Label values display
@@ -144,7 +168,7 @@
         });
 
         // Event Listeners for Real-time update
-        const inputs = [textInput, fontSelect, colorInput, fontSizeInput, lineHeightInput, startYInput, startXInput];
+        const inputs = [textInput, fontSelect, colorInput, fontSizeInput, lineHeightInput, startYInput, startXInput, scanEffectInput];
         inputs.forEach(input => {
             input.addEventListener('input', () => {
                 // Update labels for sliders
@@ -188,6 +212,18 @@
             } else {
                 canvas.width = DEFAULT_WIDTH;
                 canvas.height = DEFAULT_HEIGHT;
+            }
+
+            // Apply Scan Effects (Filters) BEFORE drawing background and text
+            const effect = scanEffectInput.value;
+            if (effect === 'camscanner') {
+                ctx.filter = 'contrast(140%) brightness(105%) saturate(120%)';
+            } else if (effect === 'gdrive') {
+                ctx.filter = 'grayscale(100%) contrast(160%) brightness(110%)';
+            } else if (effect === 'vintage') {
+                ctx.filter = 'sepia(40%) contrast(110%) brightness(90%) hue-rotate(-10deg)';
+            } else {
+                ctx.filter = 'none';
             }
 
             // 1. Draw Background
@@ -246,6 +282,30 @@
                 ctx.fillText(line, startX, currentY);
                 currentY += lineHeight;
             });
+
+            // Reset filter for overlay effects
+            ctx.filter = 'none';
+
+            // 5. Draw Vignette Overlay (Dark edges to simulate phone scan)
+            if (effect !== 'none') {
+                drawVignette();
+            }
+        }
+
+        function drawVignette() {
+            // Create a radial gradient to simulate uneven lighting
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = Math.max(canvas.width, canvas.height) / 1.2;
+            
+            const gradient = ctx.createRadialGradient(centerX, centerY, radius * 0.4, centerX, centerY, radius);
+            gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+            gradient.addColorStop(1, 'rgba(0, 0, 0, 0.4)'); // Darken edges
+
+            ctx.fillStyle = gradient;
+            ctx.globalCompositeOperation = 'multiply';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.globalCompositeOperation = 'source-over'; // reset
         }
 
         function drawDefaultFolio() {
@@ -275,7 +335,7 @@
         // Download feature
         downloadBtn.addEventListener('click', () => {
             const link = document.createElement('a');
-            link.download = 'Jawaban_UTS_Folio.png';
+            link.download = 'Jawaban_UTS_Folio_Scanned.png';
             link.href = canvas.toDataURL('image/png');
             link.click();
         });
