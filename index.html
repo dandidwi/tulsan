@@ -3,19 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Generator Tulisan Tangan</title>
+    <title>Generator Tulisan Tangan V3</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&family=Zeyada&family=Reenie+Beanie&family=Just+Another+Hand&family=Gochi+Hand&family=Rock+Salt&family=Homemade+Apple&family=Nothing+You+Could+Do&family=Delicious+Handrawn&display=swap" rel="stylesheet">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&family=Zeyada&family=Reenie+Beanie&family=Just+Another+Hand&family=Gochi+Hand&family=Rock+Salt&family=Homemade+Apple&family=Nothing+You+Could+Do&family=Delicious+Handrawn&display=swap');
         
-        /* Ensure fonts are loaded before drawing to canvas */
         .font-preload { visibility: hidden; position: absolute; }
+        
+        /* Custom scrollbar for aesthetic */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #c7d2fe; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #818cf8; }
     </style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans min-h-screen flex flex-col md:flex-row">
 
-    <!-- Preload fonts to avoid canvas glitch on first render -->
+    <!-- Preload Fonts -->
     <div class="font-preload" style="font-family: 'Kalam';">.</div>
     <div class="font-preload" style="font-family: 'Caveat';">.</div>
     <div class="font-preload" style="font-family: 'Indie Flower';">.</div>
@@ -30,30 +35,30 @@
     <div class="font-preload" style="font-family: 'Delicious Handrawn';">.</div>
 
     <!-- Sidebar / Controls -->
-    <aside class="w-full md:w-1/3 lg:w-1/4 bg-white p-6 shadow-lg h-screen overflow-y-auto">
-        <h1 class="text-2xl font-bold mb-6 text-indigo-600 flex items-center gap-2">
-            ✍️ Auto-Folio (Projek Gabut)
+    <aside class="w-full md:w-1/3 lg:w-1/4 bg-white p-6 shadow-lg h-screen overflow-y-auto z-10 flex flex-col">
+        <h1 class="text-2xl font-bold mb-2 text-indigo-600 flex items-center gap-2">
+            ✍️ Auto-Folio Pro
         </h1>
+        <p class="text-xs text-gray-500 mb-6">Sekarang bisa digeser per baris pake jari/mouse! 🔥</p>
 
-        <div class="space-y-5">
+        <div class="space-y-5 flex-1">
             <!-- Teks Input -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Teks Jawaban</label>
-                <textarea id="textInput" rows="6" class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm" placeholder="Copas teks di sini..."></textarea>
+                <textarea id="textInput" rows="6" class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm" placeholder="# JAWABAN UTS ETIKA DAN TEKNOLOGI&#10;Nama: Dandy Dwi Trio Setiawan&#10;&#10;SOAL 1: AI Facial Recognition&#10;a. Konflik Etika: Benturan antara Keamanan Publik (mencegah kejahatan) vs Privasi Individu (hak warga untuk tidak dimata-matai setiap saat).&#10;&#10;b. Tanggung Jawab Insinyur:&#10;Harus netral. Mendesain sistem yang proporsional—data hanya diambil secukupnya..."></textarea>
             </div>
 
             <!-- Upload Background -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Scan Kertas Folio (Background)</label>
                 <input type="file" id="bgInput" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
-                <p class="text-xs text-gray-400 mt-1">*Biar asli, upload scan-an kertas folio kosong lu.</p>
             </div>
 
             <!-- Font Settings -->
             <div class="grid grid-cols-2 gap-4">
                 <div class="col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Gaya Tulisan</label>
-                    <select id="fontSelect" class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500">
+                    <select id="fontSelect" class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm">
                         <optgroup label="Lumayan Rapi">
                             <option value="'Kalam', cursive">Kalam (Agak Tegak)</option>
                             <option value="'Caveat', cursive">Caveat (Nyambung Miring)</option>
@@ -95,12 +100,14 @@
                     <option value="gdrive">Scan GDrive (Hitam Putih Tajam)</option>
                     <option value="vintage">Kertas Buluk (Sepia / Low Light)</option>
                 </select>
-                <p class="text-xs text-indigo-400 mt-1">*Tenang, tintanya tetep gonjreng nggak ikut ke-filter.</p>
             </div>
 
-            <!-- Alignment Settings -->
+            <!-- Alignment Settings (Global) -->
             <div class="space-y-3 bg-gray-50 p-4 rounded-md border border-gray-200">
-                <h3 class="text-sm font-semibold text-gray-700">Pas-in ke Garis:</h3>
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-semibold text-gray-700">Posisi Global (Geser Semua):</h3>
+                    <button id="resetOffsetsBtn" class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded hover:bg-red-200">Reset Editan</button>
+                </div>
                 
                 <div>
                     <label class="flex justify-between text-xs text-gray-600 mb-1">
@@ -126,25 +133,30 @@
                     <input type="range" id="startX" min="10" max="300" value="100" class="w-full cursor-pointer accent-indigo-600">
                 </div>
             </div>
-
-            <!-- Download Button -->
-            <button id="downloadBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-md transition-colors flex items-center justify-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                Download Hasil
-            </button>
         </div>
+
+        <!-- Download Button -->
+        <button id="downloadBtn" class="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-md transition-colors flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Download Hasil
+        </button>
     </aside>
 
     <!-- Main Canvas Area -->
-    <main class="flex-1 bg-gray-200 p-6 flex justify-center items-start overflow-y-auto min-h-screen">
-        <div class="bg-white shadow-2xl relative max-w-full overflow-hidden" style="width: 800px; min-height: 1000px;">
-            <canvas id="mainCanvas" class="max-w-full h-auto cursor-crosshair"></canvas>
+    <main class="flex-1 bg-gray-300 p-4 flex justify-center items-start overflow-auto min-h-screen cursor-move" id="mainContainer">
+        <div class="bg-white shadow-2xl relative" style="width: 800px; min-height: 1000px;" id="canvasWrapper">
+            <canvas id="mainCanvas" class="max-w-full h-auto cursor-crosshair touch-none"></canvas>
+            <!-- Instruction Toast -->
+            <div class="absolute top-4 right-4 bg-gray-800 bg-opacity-75 text-white text-xs px-3 py-2 rounded-md pointer-events-none">
+                💡 Sentuh/klik dan tahan pada teks untuk menggeser baris
+            </div>
         </div>
     </main>
 
     <script>
         const canvas = document.getElementById('mainCanvas');
         const ctx = canvas.getContext('2d');
+        const canvasWrapper = document.getElementById('canvasWrapper');
         
         // DOM Elements
         const textInput = document.getElementById('textInput');
@@ -157,40 +169,53 @@
         const startXInput = document.getElementById('startX');
         const scanEffectInput = document.getElementById('scanEffect');
         const downloadBtn = document.getElementById('downloadBtn');
+        const resetOffsetsBtn = document.getElementById('resetOffsetsBtn');
 
-        // Label values display
-        const lhVal = document.getElementById('lhVal');
-        const syVal = document.getElementById('syVal');
-        const sxVal = document.getElementById('sxVal');
+        // Text Data States
+        let linesData = []; // Array of calculated line objects
+        let customOffsets = {}; // Store custom x,y shifts for each line index { index: {x, y} }
+        let draggingLineIndex = -1;
+        let startMousePos = { x: 0, y: 0 };
 
         let customBg = null;
         let isImageLoaded = false;
 
-        // Default A4 paper size at decent resolution (approx 150dpi)
         const DEFAULT_WIDTH = 1240;
         const DEFAULT_HEIGHT = 1754;
 
-        // Pre-fill some default text
-        textInput.value = `# JAWABAN UTS ETIKA DAN TEKNOLOGI\nNama: Dandy Dwi Trio Setiawan\n\nSOAL 1: AI Facial Recognition\nKonflik Etika: Benturan antara Keamanan Publik (mencegah kejahatan) vs Privasi Individu.`;
+        // Force empty text on load (placeholder will show)
+        textInput.value = "";
 
-        // Load fonts completely before initial render
+        // Wait for fonts to load
         document.fonts.ready.then(() => {
-            renderCanvas();
+            handleLayoutChange();
         });
 
-        // Event Listeners for Real-time update
-        const inputs = [textInput, fontSelect, colorInput, fontSizeInput, lineHeightInput, startYInput, startXInput, scanEffectInput];
-        inputs.forEach(input => {
+        // Event Listeners for Layout Changes (Requires recalculating word wrap)
+        const layoutInputs = [textInput, fontSelect, fontSizeInput, lineHeightInput, startYInput, startXInput];
+        layoutInputs.forEach(input => {
             input.addEventListener('input', () => {
-                // Update labels for sliders
-                if(input === lineHeightInput) lhVal.textContent = input.value;
-                if(input === startYInput) syVal.textContent = input.value;
-                if(input === startXInput) sxVal.textContent = input.value;
-                renderCanvas();
+                // Update labels
+                if(input === lineHeightInput) document.getElementById('lhVal').textContent = input.value;
+                if(input === startYInput) document.getElementById('syVal').textContent = input.value;
+                if(input === startXInput) document.getElementById('sxVal').textContent = input.value;
+                
+                handleLayoutChange();
             });
         });
 
-        // Background Image Uploader
+        // Event Listeners for Visual Changes (Just redraw)
+        const visualInputs = [scanEffectInput, colorInput];
+        visualInputs.forEach(input => {
+            input.addEventListener('input', drawCanvas);
+        });
+
+        resetOffsetsBtn.addEventListener('click', () => {
+            customOffsets = {};
+            drawCanvas();
+        });
+
+        // Background Image Handler
         bgInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
@@ -199,10 +224,9 @@
                     customBg = new Image();
                     customBg.onload = function() {
                         isImageLoaded = true;
-                        // Adjust sliders max values based on image size to prevent out of bounds
                         startYInput.max = customBg.height;
                         startXInput.max = customBg.width / 2;
-                        renderCanvas();
+                        handleLayoutChange();
                     }
                     customBg.src = event.target.result;
                 }
@@ -210,123 +234,244 @@
             } else {
                 customBg = null;
                 isImageLoaded = false;
-                renderCanvas();
+                handleLayoutChange();
             }
         });
 
-        // Drawing Logic
-        function renderCanvas() {
-            // Set canvas dimensions
+        // --- CORE LOGIC: CALCULATION ---
+        function handleLayoutChange() {
+            // Adjust canvas size
             if (isImageLoaded && customBg) {
                 canvas.width = customBg.width;
                 canvas.height = customBg.height;
+                canvasWrapper.style.width = '100%';
+                canvasWrapper.style.maxWidth = customBg.width + 'px';
             } else {
                 canvas.width = DEFAULT_WIDTH;
                 canvas.height = DEFAULT_HEIGHT;
+                canvasWrapper.style.width = '100%';
+                canvasWrapper.style.maxWidth = DEFAULT_WIDTH + 'px';
             }
 
-            // --- 1. FILTER BACKGROUND ONLY ---
-            const effect = scanEffectInput.value;
-            if (effect === 'camscanner') {
-                ctx.filter = 'contrast(140%) brightness(105%) saturate(120%)';
-            } else if (effect === 'gdrive') {
-                ctx.filter = 'grayscale(100%) contrast(160%) brightness(110%)';
-            } else if (effect === 'vintage') {
-                ctx.filter = 'sepia(40%) contrast(110%) brightness(90%) hue-rotate(-10deg)';
-            } else {
-                ctx.filter = 'none';
-            }
+            calculateWordWrap();
+            drawCanvas();
+        }
 
-            // Draw Background with filter
-            if (isImageLoaded && customBg) {
-                ctx.drawImage(customBg, 0, 0);
-            } else {
-                drawDefaultFolio();
-            }
-
-            // --- 2. RESET FILTER SEBELUM GAMBAR TULISAN ---
-            // Ini yang bikin tinta lu aman nggak ikut buluk/hitam putih Le!
-            ctx.filter = 'none';
-
-            // Setup Text Styles
+        function calculateWordWrap() {
+            linesData = [];
             const fontSize = parseInt(fontSizeInput.value);
             const fontFamily = fontSelect.value;
-            ctx.font = `${fontSize}px ${fontFamily}`;
-            ctx.fillStyle = colorInput.value;
-            ctx.textBaseline = 'bottom';
+            ctx.font = `${fontSize}px ${fontFamily}`; // Set font before measuring
 
-            // 3. Get Positions
             const startX = parseInt(startXInput.value);
             const startY = parseInt(startYInput.value);
             const lineHeight = parseInt(lineHeightInput.value);
-            
-            // Allow 50px right margin
             const maxTextWidth = canvas.width - startX - 50; 
-            
-            // 4. Draw Text with Word Wrap
+
             const text = textInput.value;
+            if(!text) return; // Don't calculate if empty
+
             const paragraphs = text.split('\n');
             let currentY = startY;
 
             paragraphs.forEach(paragraph => {
                 if (paragraph.trim() === '') {
-                    currentY += lineHeight; // Empty line
+                    currentY += lineHeight;
                     return;
                 }
 
-                // Super simple markdown bold removal for realism
                 let cleanText = paragraph.replace(/\*\*/g, '').replace(/\#/g, '');
-
                 let words = cleanText.split(' ');
                 let line = '';
 
                 for (let i = 0; i < words.length; i++) {
                     let testLine = line + words[i] + ' ';
                     let metrics = ctx.measureText(testLine);
-                    let testWidth = metrics.width;
 
-                    if (testWidth > maxTextWidth && i > 0) {
-                        ctx.fillText(line, startX, currentY);
+                    if (metrics.width > maxTextWidth && i > 0) {
+                        linesData.push({ 
+                            text: line.trimEnd(), 
+                            x: startX, 
+                            y: currentY, 
+                            w: ctx.measureText(line.trimEnd()).width, 
+                            h: fontSize 
+                        });
                         line = words[i] + ' ';
                         currentY += lineHeight;
                     } else {
                         line = testLine;
                     }
                 }
-                // Draw the last line of the paragraph
-                ctx.fillText(line, startX, currentY);
+                linesData.push({ 
+                    text: line.trimEnd(), 
+                    x: startX, 
+                    y: currentY, 
+                    w: ctx.measureText(line.trimEnd()).width, 
+                    h: fontSize 
+                });
                 currentY += lineHeight;
             });
+        }
 
-            // 5. Draw Vignette Overlay (Dark edges to simulate phone scan)
-            // Sengaja ditaruh akhir biar natural di ujung-ujung kertasnya agak gelap
+        // --- CORE LOGIC: DRAWING ---
+        function drawCanvas() {
+            // 1. Apply Scan Effects to Background Only
+            const effect = scanEffectInput.value;
+            if (effect === 'camscanner') ctx.filter = 'contrast(140%) brightness(105%) saturate(120%)';
+            else if (effect === 'gdrive') ctx.filter = 'grayscale(100%) contrast(160%) brightness(110%)';
+            else if (effect === 'vintage') ctx.filter = 'sepia(40%) contrast(110%) brightness(90%) hue-rotate(-10deg)';
+            else ctx.filter = 'none';
+
+            // Draw Background
+            if (isImageLoaded && customBg) {
+                ctx.drawImage(customBg, 0, 0);
+            } else {
+                drawDefaultFolio();
+            }
+
+            // 2. RESET FILTER (Keep ink color pure)
+            ctx.filter = 'none';
+
+            // 3. Draw Text
+            const fontSize = parseInt(fontSizeInput.value);
+            const fontFamily = fontSelect.value;
+            ctx.font = `${fontSize}px ${fontFamily}`;
+            ctx.fillStyle = colorInput.value;
+            ctx.textBaseline = 'bottom';
+
+            linesData.forEach((line, i) => {
+                let offset = customOffsets[i] || { x: 0, y: 0 };
+                ctx.fillText(line.text, line.x + offset.x, line.y + offset.y);
+                
+                // Optional: Draw debug bounding box for dragging
+                // ctx.strokeStyle = "rgba(255,0,0,0.2)";
+                // ctx.strokeRect(line.x + offset.x, line.y + offset.y - line.h, line.w, line.h * 1.2);
+            });
+
+            // 4. Draw Vignette (Dark borders)
             if (effect !== 'none') {
                 drawVignette();
             }
         }
 
+        // --- DRAG & DROP LOGIC ---
+        function getCanvasCoordinates(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            
+            let clientX, clientY;
+            if(e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function handleDragStart(e) {
+            const pos = getCanvasCoordinates(e);
+            
+            // Iterate backwards to select the topmost line if they overlap
+            for (let i = linesData.length - 1; i >= 0; i--) {
+                let line = linesData[i];
+                let offset = customOffsets[i] || { x: 0, y: 0 };
+                let lx = line.x + offset.x;
+                let ly = line.y + offset.y;
+                
+                // Bounding box logic (ly is baseline bottom, so top is ly - line.h)
+                // Added padding for easier clicking on mobile
+                const padding = 20; 
+                if (pos.x >= lx - padding && pos.x <= lx + line.w + padding && 
+                    pos.y >= ly - line.h - padding && pos.y <= ly + (line.h * 0.3) + padding) {
+                    draggingLineIndex = i;
+                    startMousePos = pos;
+                    canvas.style.cursor = 'grabbing';
+                    break;
+                }
+            }
+        }
+
+        function handleDragMove(e) {
+            const pos = getCanvasCoordinates(e);
+
+            // Update cursor on hover even if not dragging
+            if (draggingLineIndex === -1 && e.type === 'mousemove') {
+                let isHovering = false;
+                for (let i = 0; i < linesData.length; i++) {
+                    let line = linesData[i];
+                    let offset = customOffsets[i] || { x: 0, y: 0 };
+                    let lx = line.x + offset.x;
+                    let ly = line.y + offset.y;
+                    if (pos.x >= lx && pos.x <= lx + line.w && pos.y >= ly - line.h && pos.y <= ly + line.h * 0.3) {
+                        isHovering = true; break;
+                    }
+                }
+                canvas.style.cursor = isHovering ? 'grab' : 'crosshair';
+                return;
+            }
+
+            // Perform Dragging
+            if (draggingLineIndex > -1) {
+                if (e.cancelable) e.preventDefault(); // Stop scrolling on mobile while dragging text
+                
+                const dx = pos.x - startMousePos.x;
+                const dy = pos.y - startMousePos.y;
+
+                if (!customOffsets[draggingLineIndex]) {
+                    customOffsets[draggingLineIndex] = { x: 0, y: 0 };
+                }
+
+                customOffsets[draggingLineIndex].x += dx;
+                customOffsets[draggingLineIndex].y += dy;
+                
+                startMousePos = pos;
+                drawCanvas(); // Fast redraw
+            }
+        }
+
+        function handleDragEnd() {
+            draggingLineIndex = -1;
+            canvas.style.cursor = 'crosshair';
+        }
+
+        // Mouse Events
+        canvas.addEventListener('mousedown', handleDragStart);
+        canvas.addEventListener('mousemove', handleDragMove);
+        window.addEventListener('mouseup', handleDragEnd);
+
+        // Touch Events
+        canvas.addEventListener('touchstart', handleDragStart, { passive: false });
+        canvas.addEventListener('touchmove', handleDragMove, { passive: false });
+        window.addEventListener('touchend', handleDragEnd);
+        window.addEventListener('touchcancel', handleDragEnd);
+
+        // --- HELPERS ---
         function drawVignette() {
-            // Create a radial gradient to simulate uneven lighting
             const centerX = canvas.width / 2;
             const centerY = canvas.height / 2;
             const radius = Math.max(canvas.width, canvas.height) / 1.2;
             
             const gradient = ctx.createRadialGradient(centerX, centerY, radius * 0.4, centerX, centerY, radius);
             gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
-            gradient.addColorStop(1, 'rgba(0, 0, 0, 0.4)'); // Darken edges
+            gradient.addColorStop(1, 'rgba(0, 0, 0, 0.4)');
 
             ctx.fillStyle = gradient;
             ctx.globalCompositeOperation = 'multiply';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.globalCompositeOperation = 'source-over'; // reset
+            ctx.globalCompositeOperation = 'source-over';
         }
 
         function drawDefaultFolio() {
-            // Draw white paper
             ctx.fillStyle = '#fdfdfd';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Draw red left margin
             ctx.beginPath();
             ctx.moveTo(100, 0);
             ctx.lineTo(100, canvas.height);
@@ -334,7 +479,6 @@
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            // Draw blue horizontal lines
             ctx.strokeStyle = '#b3d9ff';
             ctx.lineWidth = 1.5;
             for (let y = 150; y < canvas.height - 50; y += parseInt(lineHeightInput.value)) {
@@ -345,7 +489,6 @@
             }
         }
 
-        // Download feature
         downloadBtn.addEventListener('click', () => {
             const link = document.createElement('a');
             link.download = 'Jawaban_UTS_Folio_Scanned.png';
