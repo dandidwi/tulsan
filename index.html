@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generator Tulisan Tangan</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&family=Zeyada&family=Reenie+Beanie&family=Just+Another+Hand&family=Gochi+Hand&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&family=Zeyada&family=Reenie+Beanie&family=Just+Another+Hand&family=Gochi+Hand&family=Rock+Salt&family=Homemade+Apple&family=Nothing+You+Could+Do&family=Delicious+Handrawn&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&family=Zeyada&family=Reenie+Beanie&family=Just+Another+Hand&family=Gochi+Hand&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Indie+Flower&family=Kalam:wght@400&family=Shadows+Into+Light&family=Zeyada&family=Reenie+Beanie&family=Just+Another+Hand&family=Gochi+Hand&family=Rock+Salt&family=Homemade+Apple&family=Nothing+You+Could+Do&family=Delicious+Handrawn&display=swap');
         
         /* Ensure fonts are loaded before drawing to canvas */
         .font-preload { visibility: hidden; position: absolute; }
@@ -24,6 +24,10 @@
     <div class="font-preload" style="font-family: 'Reenie Beanie';">.</div>
     <div class="font-preload" style="font-family: 'Just Another Hand';">.</div>
     <div class="font-preload" style="font-family: 'Gochi Hand';">.</div>
+    <div class="font-preload" style="font-family: 'Rock Salt';">.</div>
+    <div class="font-preload" style="font-family: 'Homemade Apple';">.</div>
+    <div class="font-preload" style="font-family: 'Nothing You Could Do';">.</div>
+    <div class="font-preload" style="font-family: 'Delicious Handrawn';">.</div>
 
     <!-- Sidebar / Controls -->
     <aside class="w-full md:w-1/3 lg:w-1/4 bg-white p-6 shadow-lg h-screen overflow-y-auto">
@@ -56,11 +60,17 @@
                             <option value="'Indie Flower', cursive">Indie Flower (Santai)</option>
                             <option value="'Gochi Hand', cursive">Gochi Hand (Tebel Rapi)</option>
                         </optgroup>
-                        <optgroup label="Ceker Ayam / Tulisan Dokter (Baru🔥)">
+                        <optgroup label="Ceker Ayam / Tulisan Dokter">
                             <option value="'Zeyada', cursive" selected>Zeyada (Super Berantakan)</option>
                             <option value="'Reenie Beanie', cursive">Reenie Beanie (Coret-coretan)</option>
                             <option value="'Just Another Hand', cursive">Just Another Hand (Kecil Mepet)</option>
                             <option value="'Shadows Into Light', cursive">Shadows Into Light (Tipis Kurus)</option>
+                        </optgroup>
+                        <optgroup label="Kasta Paling Amburadul 💀">
+                            <option value="'Delicious Handrawn', cursive">Delicious Handrawn (Gemetar Parah)</option>
+                            <option value="'Nothing You Could Do', cursive">Nothing You Could Do (Miring Kiri Kanan)</option>
+                            <option value="'Homemade Apple', cursive">Homemade Apple (Diseret-seret)</option>
+                            <option value="'Rock Salt', cursive">Rock Salt (Spidol Diteken)</option>
                         </optgroup>
                     </select>
                 </div>
@@ -85,6 +95,7 @@
                     <option value="gdrive">Scan GDrive (Hitam Putih Tajam)</option>
                     <option value="vintage">Kertas Buluk (Sepia / Low Light)</option>
                 </select>
+                <p class="text-xs text-indigo-400 mt-1">*Tenang, tintanya tetep gonjreng nggak ikut ke-filter.</p>
             </div>
 
             <!-- Alignment Settings -->
@@ -214,7 +225,7 @@
                 canvas.height = DEFAULT_HEIGHT;
             }
 
-            // Apply Scan Effects (Filters) BEFORE drawing background and text
+            // --- 1. FILTER BACKGROUND ONLY ---
             const effect = scanEffectInput.value;
             if (effect === 'camscanner') {
                 ctx.filter = 'contrast(140%) brightness(105%) saturate(120%)';
@@ -226,14 +237,18 @@
                 ctx.filter = 'none';
             }
 
-            // 1. Draw Background
+            // Draw Background with filter
             if (isImageLoaded && customBg) {
                 ctx.drawImage(customBg, 0, 0);
             } else {
                 drawDefaultFolio();
             }
 
-            // 2. Setup Text Styles
+            // --- 2. RESET FILTER SEBELUM GAMBAR TULISAN ---
+            // Ini yang bikin tinta lu aman nggak ikut buluk/hitam putih Le!
+            ctx.filter = 'none';
+
+            // Setup Text Styles
             const fontSize = parseInt(fontSizeInput.value);
             const fontFamily = fontSelect.value;
             ctx.font = `${fontSize}px ${fontFamily}`;
@@ -283,10 +298,8 @@
                 currentY += lineHeight;
             });
 
-            // Reset filter for overlay effects
-            ctx.filter = 'none';
-
             // 5. Draw Vignette Overlay (Dark edges to simulate phone scan)
+            // Sengaja ditaruh akhir biar natural di ujung-ujung kertasnya agak gelap
             if (effect !== 'none') {
                 drawVignette();
             }
